@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="keywords" content="zczzzzz,blog,博客,技术笔记">
     
     
@@ -134,7 +134,7 @@
     
             
                 
-                    <link rel="stylesheet" href="/css/classical.css?v=11">
+                    <link rel="stylesheet" href="/css/classical.css?v=12">
                 
     
             
@@ -252,8 +252,8 @@
     .cl-hero__type {
       margin: 0;
       min-height: 2.2em;
-      /* 副标题为英文内容：走 Garamond webfont */
-      font-family: "Garamond Web", Georgia,
+      /* 多语言循环（含 RTL/日文等），保持原系统衬线栈以覆盖各语种回退 */
+      font-family: Georgia, "Noto Serif SC", "Source Han Serif SC",
         "Songti SC", STSong, SimSun, serif !important;
       font-size: clamp(0.95rem, 1.6vw, 1.1rem) !important;
       font-style: italic !important;
