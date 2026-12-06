@@ -52,11 +52,11 @@ body.dark-mode {
    整体覆盖成 Georgia，公式渲染完全失去 LaTeX 观感。
    这里用 :not() 放行 .katex 子树，公式字体交给 katex.min.css 自己管。 */
 /* ---- 2. 统一字体：英文 Garamond（webfont），中文思源宋体（webfont）----
-   两个 @font-face 在 /css/fonts.css（base64 内嵌，iOS/移动端可靠渲染）。
-   桌面/移动统一走 webfont，不依赖设备装没装思源宋体；
-   webfont 之后保留系统宋体兜底（新增文章出现子集外缺字时回退）。
-   两处站名标题（.logo-title h1 / .cl-hero__title）不使用中文 webfont，
-   见下方单独规则与 fonts.css 头部注释。
+   @font-face 在 /css/fonts.css：Garamond 内嵌 base64；思源宋体 400 走
+   /fonts/noto-serif-sc/ 的 unicode-range 分块（按需加载、全字库不缺字），
+   700 Bold 按用字子集内嵌（标题/加粗真字重）。
+   两处站名标题（.logo-title h1 / .cl-hero__title）单独规则：
+   Garamond Web + 思源宋体 700（用户要求与原设计一致）。
    注意：span 从上面这组里拆出来单独写——KaTeX 公式内部全是 <span>，
    如果用裸 span + !important 会把 KaTeX_Main/KaTeX_Math（Computer Modern）
    整体覆盖成西文衬线，公式渲染完全失去 LaTeX 观感。
@@ -81,12 +81,13 @@ span:not(.katex, .katex *) {
     "Songti SC", "STSong", "SimSun", serif !important;
 }
 
-/* 站名标题兜底：英文用 Garamond webfont，中文保持系统衬线（不接思源 webfont）。
+/* 站名标题：英文 Garamond webfont，中文思源宋体 700 真字重
+   （fonts.css 内嵌的 Bold 子集；webfont 不可用时回退系统宋体）。
    .logo-title 的正式规则在本文件第 5 节；.cl-hero__title 的正式规则
-   在 home-banner.ejs 内联样式中（中文同理不走 webfont）。 */
+   在 home-banner.ejs 内联样式中，两处保持同栈。 */
 .cl-hero__title {
-  font-family: "Garamond Web", Georgia, "Songti SC", "STSong",
-    STZhongsong, SimSun, serif !important;
+  font-family: "Garamond Web", "Noto Serif SC Web",
+    "Songti SC", STZhongsong, SimSun, serif !important;
 }
 
 /* ---- 3. 全局底色与正文 ---- */
@@ -142,44 +143,53 @@ body :not(.navbar-container) > a:hover,
   text-underline-offset: 3px;
 }
 
-/* ---- 4. 导航栏：固定顶栏，纸色铺满 + 下方淡出过渡（真实类名 .navbar-container）
-   旧方案是"上透明→下不透明"渐变 + backdrop-filter 高斯模糊；但 iOS 上
-   backdrop-filter 在 fixed 元素上时常失效，导致顶栏上半截近乎全透，
-   文章文字直接透出来（移动端"顶栏不置顶、上方露出文字"的根因）。
-   现改为：.main-content-header 与 .navbar-container 全部实心纸色，
-   "融进页面"的观感改由顶栏下方一条向下淡出的过渡带实现——
-   内容滚入时先淡出淡入，不再有任何透明区域。 */
+/* ---- 4. 导航栏：固定顶栏，玻璃渐变（真实类名 .navbar-container）----
+   桌面：恢复「上透明→下不透明」渐变 + backdrop 高斯模糊，
+        顶边与页面融为一片，底边靠渐深的纸色自然收束，不画线。
+   移动端两个修正：
+   a) 高度收紧——此前把桌面 80px 强加到手机上，标题垂直居中后顶栏上半
+      天然空出约 30px，滚动内容透出来就像「顶栏上方露出文字」；
+      现恢复主题原生的移动端高度（56/50px），标题贴近顶部。
+   b) iOS 上 backdrop-filter 可能失效（模糊不生效），渐变顶部透明度
+      从 0.08 提高到 0.62，即使没有模糊也只是淡淡透底，不会 readable。 */
 .main-content-header {
   height: 80px !important;
-  background: #F7F3EA !important;
 }
 .navbar-container {
-  background: #F7F3EA !important;
+  background: linear-gradient(
+    to bottom,
+    rgba(247, 243, 234, 0.08) 0%,
+    rgba(247, 243, 234, 0.5) 55%,
+    rgba(247, 243, 234, 0.82) 100%
+  ) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
   border-bottom: none !important;
   box-shadow: none !important;
   color: #2E2B26 !important;
 }
-/* 顶栏下方 32px 淡出带：替代旧渐变的"收束"效果 */
-.page-container .main-content-container .main-content-header::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  height: 32px;
-  background: linear-gradient(
-    to bottom,
-    rgba(247, 243, 234, 0.85) 0%,
-    rgba(247, 243, 234, 0.35) 55%,
-    rgba(247, 243, 234, 0) 100%
-  );
-  pointer-events: none;
-  z-index: 1004;
+@media (max-width: 768px) {
+  .main-content-header {
+    height: 56px !important;
+  }
+  .navbar-container {
+    background: linear-gradient(
+      to bottom,
+      rgba(247, 243, 234, 0.62) 0%,
+      rgba(247, 243, 234, 0.72) 55%,
+      rgba(247, 243, 234, 0.88) 100%
+    ) !important;
+  }
 }
-/* 主题滚动收缩时给容器加投影，一并抹掉，保持"无线条"语言 */
+@media (max-width: 640px) {
+  .main-content-header {
+    height: 50px !important;
+  }
+}
+/* 主题滚动收缩时给容器加投影，一并抹掉，保持"无线条"语言；
+   高度不再锁死，主题的收缩逻辑（80→50px 级别）自然生效 */
 .navbar-shrink .main-content-header,
 .main-content-header.navbar-shrink {
-  height: 80px !important;
   box-shadow: none !important;
 }
 .navbar-container a,
@@ -257,12 +267,12 @@ body :not(.navbar-container) > a:hover,
 }
 
 /* 主标题：粗宋体，与左上角站名完全同款（字族/字重/字距一致）
-   站名标题不接中文 webfont：英文走 Garamond，中文用系统衬线 */
+   站名标题：英文 Garamond webfont，中文思源宋体 700 真字重 */
 .cl-hero__title {
   margin: 0;
   font-size: clamp(2rem, 5.5vw, 3.2rem);
-  font-family: "Garamond Web", Georgia, "Source Han Serif SC Heavy",
-    "Source Han Serif SC Bold", "Songti SC", STZhongsong, SimSun, serif !important;
+  font-family: "Garamond Web", "Noto Serif SC Web",
+    "Songti SC", STZhongsong, SimSun, serif !important;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: #2E2B26;
@@ -322,13 +332,13 @@ body :not(.navbar-container) > a:hover,
   .cl-hero__cursor { animation: none; }
 }
 
-/* 左上角 navbar 站名（英文 Garamond webfont + 中文系统粗宋体；
-   与 hero 标题同款，中文不使用思源 webfont） */
+/* 左上角 navbar 站名（英文 Garamond webfont + 中文思源宋体 700 真字重；
+   与 hero 标题同款） */
 .logo-title,
 .logo-title h1,
 .logo-title h1 a {
-  font-family: "Garamond Web", Georgia, "Source Han Serif SC Heavy",
-    "Source Han Serif SC Bold", "Songti SC", STZhongsong, SimSun, serif !important;
+  font-family: "Garamond Web", "Noto Serif SC Web",
+    "Songti SC", STZhongsong, SimSun, serif !important;
   font-weight: 700 !important;
   letter-spacing: 0.06em;
 }
