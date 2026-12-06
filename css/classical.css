@@ -175,14 +175,29 @@ body :not(.navbar-container) > a:hover,
   box-shadow: none !important;
   color: #2E2B26 !important;
 }
+/* 移动端：灵动岛/状态栏区域（padding-top 那段）玻璃必须够实，
+   否则文章文字从岛两侧透出来，视觉上像"顶栏上方露出文字"。
+   改为近乎实心的磨砂材质（0.9→0.96 + 模糊），只留一丝透底；
+   内容区高度回到 72/64px，不再显得比原先窄。
+   min-height 兜底链：万一 height 的 calc 在个别浏览器解析失败，
+   也保证顶栏不会被主题的 shrink 高度（40.32px）压塌。 */
 @media (max-width: 768px) {
   .main-content-header {
-    height: calc(64px + env(safe-area-inset-top)) !important;
+    height: calc(72px + env(safe-area-inset-top)) !important;
+    min-height: 72px !important;
+    min-height: calc(72px + env(safe-area-inset-top)) !important;
+    background: linear-gradient(
+      to bottom,
+      rgba(247, 243, 234, 0.9) 0%,
+      rgba(247, 243, 234, 0.96) 100%
+    ) !important;
   }
 }
 @media (max-width: 640px) {
   .main-content-header {
-    height: calc(56px + env(safe-area-inset-top)) !important;
+    height: calc(64px + env(safe-area-inset-top)) !important;
+    min-height: 64px !important;
+    min-height: calc(64px + env(safe-area-inset-top)) !important;
   }
 }
 /* 主题滚动收缩时给容器加投影，一并抹掉，保持"无线条"语言 */
