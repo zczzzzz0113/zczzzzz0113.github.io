@@ -144,24 +144,22 @@ body :not(.navbar-container) > a:hover,
 }
 
 /* ---- 4. 导航栏：固定顶栏，玻璃渐变（真实类名 .navbar-container）----
-   不使用 viewport-fit=cover / env(safe-area-inset-top)（参考 genkaim.top）：
-   网页视口整体从灵动岛下方开始，内容滚动到视口顶边即被裁掉，
-   fixed 顶栏 top:0 自然贴住这条线——灵动岛区域属于 Safari 系统层，
-   永远不会露出网页文字，无需顶栏去铺。
-   顶栏高度为纯内容高度（桌面 80px / 移动 64px），渐变恢复原玻璃透度。 */
+   完全照 genkaim.top 的实现（其 style_light.css 的 .header 规则）：
+   position: fixed 常驻顶部（theme 已提供），不用 viewport-fit/cover、
+   不用 env(safe-area-inset-top)——iOS 26 Safari 对二者与 fixed 的
+   组合存在官方 bug（WebKit #297779 / #300523），参考站同样不用。
+   genkaim 的"边界"来自顶栏材质本身：90px 高、顶部 10% 实纸色
+   向下渐透明 + 渐隐模糊层，滚上来的文字被逐渐盖住，到上部消失。
+   桌面端保持 v9 原版玻璃透度（0.08→0.5→0.82 + blur），用户要求恢复。 */
 .main-content-header {
   height: 80px !important;
 }
-/* 渐变整体高不透明：iPhone 上 backdrop-filter 时常失效（用户真机验证），
-   低 alpha 段等于裸奔，文章文字会清晰透出。0.8→0.95 保证任何位置
-   文字都透不出来，同时保留"上浅下深"的玻璃层次；桌面端有 blur 加持
-   观感为磨砂玻璃。 */
 .navbar-container {
   background: linear-gradient(
     to bottom,
-    rgba(247, 243, 234, 0.8) 0%,
-    rgba(247, 243, 234, 0.88) 55%,
-    rgba(247, 243, 234, 0.95) 100%
+    rgba(247, 243, 234, 0.08) 0%,
+    rgba(247, 243, 234, 0.5) 55%,
+    rgba(247, 243, 234, 0.82) 100%
   ) !important;
   backdrop-filter: blur(18px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
@@ -169,43 +167,49 @@ body :not(.navbar-container) > a:hover,
   box-shadow: none !important;
   color: #2E2B26 !important;
 }
+/* ---- 4b. 移动端顶栏：genkaim 同款材质（≤768px，全站含首页）----
+   .main-content-header 90px 高，顶部 10% 实纸色向下渐透明；
+   ::before 为 genkaim 同款渐隐模糊层（上强下弱）；
+   .navbar-container 透出容器材质。滚动文字在顶栏下半段可见，
+   向上逐渐被实色盖住——"文字不会出现在顶栏上部"的边界由此产生。 */
 @media (max-width: 768px) {
-  .main-content-header {
-    height: 64px !important;
-  }
-}
-/* ---- 4b. 移动端顶栏：genkaim 式文档流顶栏（≤768px）----
-   照 genkaim.top 的移动端实现：.header { position: relative }。
-   顶栏回到文档流、成为页面最顶部的元素——它上方永远不存在任何
-   网页内容，文字滚到页面顶边被系统裁掉，"顶栏上方露出文字"
-   从结构上不可能发生，也不再依赖任何 viewport-fit/safe-area 行为。
-   首页例外：.cl-hero 在 .main-content-container 之前，
-   relative 会把顶栏挤到 Hero 下方，故首页保持 fixed 玻璃顶栏。
-   用 :not(.cl-hero ~ ...) 只命中非首页的容器。 */
-@media (max-width: 768px) {
-  .page-container .main-content-container:not(.cl-hero ~ .main-content-container) {
-    padding-top: 0 !important;
-  }
-  .page-container
-    .main-content-container:not(.cl-hero ~ .main-content-container)
-    .main-content-header {
-    position: relative !important;
-    height: 64px !important;
+  .page-container .main-content-container .main-content-header {
+    height: 90px !important;
     background: linear-gradient(
       to bottom,
       #F7F3EA 0%,
-      #F7F3EA 25%,
+      #F7F3EA 10%,
       rgba(247, 243, 234, 0) 100%
     ) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
-  .page-container
-    .main-content-container:not(.cl-hero ~ .main-content-container)
-    .navbar-container {
+  .page-container .main-content-container .main-content-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .page-container .main-content-container .navbar-container {
     background: transparent !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+}
+/* 顶栏常驻 90px：主题滚动收缩（navbar-shrink）会把高度压到 45px、
+   容器占位压到 40px，全部顶回 90px，保持 genkaim 的常驻高度 */
+@media (max-width: 768px) {
+  .navbar-shrink .page-container .main-content-container .main-content-header {
+    height: 90px !important;
+  }
+  .page-container .main-content-container,
+  .navbar-shrink .page-container .main-content-container {
+    padding-top: 90px !important;
   }
 }
 /* 主题滚动收缩时给容器加投影，一并抹掉，保持"无线条"语言 */
