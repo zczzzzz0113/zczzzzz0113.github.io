@@ -174,6 +174,40 @@ body :not(.navbar-container) > a:hover,
     height: 64px !important;
   }
 }
+/* ---- 4b. 移动端顶栏：genkaim 式文档流顶栏（≤768px）----
+   照 genkaim.top 的移动端实现：.header { position: relative }。
+   顶栏回到文档流、成为页面最顶部的元素——它上方永远不存在任何
+   网页内容，文字滚到页面顶边被系统裁掉，"顶栏上方露出文字"
+   从结构上不可能发生，也不再依赖任何 viewport-fit/safe-area 行为。
+   首页例外：.cl-hero 在 .main-content-container 之前，
+   relative 会把顶栏挤到 Hero 下方，故首页保持 fixed 玻璃顶栏。
+   用 :not(.cl-hero ~ ...) 只命中非首页的容器。 */
+@media (max-width: 768px) {
+  .page-container .main-content-container:not(.cl-hero ~ .main-content-container) {
+    padding-top: 0 !important;
+  }
+  .page-container
+    .main-content-container:not(.cl-hero ~ .main-content-container)
+    .main-content-header {
+    position: relative !important;
+    height: 64px !important;
+    background: linear-gradient(
+      to bottom,
+      #F7F3EA 0%,
+      #F7F3EA 25%,
+      rgba(247, 243, 234, 0) 100%
+    ) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .page-container
+    .main-content-container:not(.cl-hero ~ .main-content-container)
+    .navbar-container {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
 /* 主题滚动收缩时给容器加投影，一并抹掉，保持"无线条"语言 */
 .navbar-shrink .main-content-header,
 .main-content-header.navbar-shrink {
