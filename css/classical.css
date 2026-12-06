@@ -152,12 +152,16 @@ body :not(.navbar-container) > a:hover,
 .main-content-header {
   height: 80px !important;
 }
+/* 渐变整体高不透明：iPhone 上 backdrop-filter 时常失效（用户真机验证），
+   低 alpha 段等于裸奔，文章文字会清晰透出。0.8→0.95 保证任何位置
+   文字都透不出来，同时保留"上浅下深"的玻璃层次；桌面端有 blur 加持
+   观感为磨砂玻璃。 */
 .navbar-container {
   background: linear-gradient(
     to bottom,
-    rgba(247, 243, 234, 0.08) 0%,
-    rgba(247, 243, 234, 0.5) 55%,
-    rgba(247, 243, 234, 0.82) 100%
+    rgba(247, 243, 234, 0.8) 0%,
+    rgba(247, 243, 234, 0.88) 55%,
+    rgba(247, 243, 234, 0.95) 100%
   ) !important;
   backdrop-filter: blur(18px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
