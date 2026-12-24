@@ -134,7 +134,12 @@
     
             
                 
-                    <link rel="stylesheet" href="/css/classical.css?v=18">
+                    <link rel="stylesheet" href="/css/classical.css?v=20">
+                
+    
+            
+                
+                    <link rel="stylesheet" href="/css/velorah.css?v=4">
                 
     
             
@@ -150,6 +155,16 @@
             
                 
                     <script data-swup-reload-script defer src="/js/typewriter.js"></script>
+                
+    
+            
+                
+                    <script data-swup-reload-script defer src="/js/hero-nav.js"></script>
+                
+    
+            
+                
+                    <script data-swup-reload-script defer src="/js/glass-hover.js"></script>
                 
     
 
@@ -207,89 +222,37 @@
 <main class="page-container" id="swup">
 
 	
-	<!-- 极简古典首页 Hero —— 标题 → 渐变分割线 → 多语言打字机副标题。
-     关键样式内联：首帧即最终字形（Georgia + 宋体 + 固定字距），
-     外链 CSS（主题 style.css / tailwind.css / CDN 字体表）迟到也不会引起闪变。
-     内联样式与 classical.css 第 5 节保持同步，改动时两处一起改。 -->
-<section class="cl-hero" id="cl-hero">
-  <style>
-    .cl-hero {
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      background: #F7F3EA;
-      padding: 0 clamp(1.2rem, 4vw, 2rem);
-    }
-    .cl-hero__inner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: clamp(1.3rem, 3.2vh, 2rem);
-    }
-    .cl-hero__title {
-      margin: 0;
-      /* 站名标题：英文 Garamond webfont，中文思源宋体 700 真字重 */
-      font-family: "Garamond Web", "Noto Serif SC Web",
-        "Songti SC", STZhongsong, SimSun, serif !important;
-      font-size: clamp(2rem, 5.5vw, 3.2rem) !important;
-      font-weight: 700 !important;
-      letter-spacing: 0.06em !important;
-      color: #2E2B26 !important;
-      line-height: 1.25 !important;
-    }
-    /* 细分割线：两头渐变淡出 */
-    .cl-hero__divider {
-      width: min(280px, 52vw);
-      height: 1px;
-      background: linear-gradient(to right,
-        rgba(122, 106, 83, 0), rgba(122, 106, 83, 0.55) 18%,
-        rgba(122, 106, 83, 0.55) 82%, rgba(122, 106, 83, 0));
-    }
-    .cl-hero__type {
-      margin: 0;
-      min-height: 2.2em;
-      /* 多语言循环（含 RTL/日文等），保持原系统衬线栈以覆盖各语种回退 */
-      font-family: Georgia, "Noto Serif SC", "Source Han Serif SC",
-        "Songti SC", STSong, SimSun, serif !important;
-      font-size: clamp(0.95rem, 1.6vw, 1.1rem) !important;
-      font-style: italic !important;
-      font-weight: 600 !important;
-      letter-spacing: 0.08em !important;
-      color: #2E2B26 !important;
-      line-height: 1.9 !important;
-    }
-    /* 圆点光标：与文字同高；margin-inline-start 使 LTR/RTL 下都贴合文字 */
-    .cl-hero__cursor {
-      display: inline-block;
-      width: 0.82em;
-      height: 0.82em;
-      margin-inline-start: 0.42em;
-      border-radius: 50%;
-      background: #2E2B26 !important;
-      vertical-align: -0.1em;
-    }
-    .cl-cursor--idle {
-      animation: clCursorBlink 1.1s steps(1, end) infinite;
-    }
-    @keyframes clCursorBlink {
-      0%, 55%  { opacity: 1; }
-      56%, 100% { opacity: 0; }
-    }
-    @media (max-width: 600px) {
-      .cl-hero__type { min-height: 4.4em; }
-    }
-  </style>
+	<!-- 电影感首页 Hero —— 全屏循环视频背景 + 液态玻璃 CTA + 叙事式大标题。
+     设计来源：MotionSites「Velorah」hero 提示词，按本站实际内容做了适配：
+       1) 品牌词「Velorah®」→「Sic Parvis Magna」（本站专属标语，见 _config.yml subtitle），
+          作为 Hero 的主标题；其中「Parvis」（微末）降对比，与原方案 "dreams" /
+          "through the silence." 的降对比结构同构。
+       2) 导航项「Home/Studio/About/Journal」→ 主题既有导航，不新增假页面；
+          顶栏在 Hero 可见时切成深色液态玻璃（body.cl-hero-mode，由 hero-nav.js 切类）。
+       3) 保留本站原有的多语言打字机（typewriter.js 的 id 契约不变），
+          作为主标题的多语回声；中文简介取自本站真实内容。
+     样式全部由 source/css/velorah.css 承载（此处不内联 <style>），保证单一样式来源。 -->
+<section class="vh-hero" id="vh-hero">
+  <!-- 不设 poster：视频未就绪时直接露出 Hero 的纯色底（#0A1A24），
+       不再先闪一张静态底图。 -->
+  <video class="vh-hero__video" autoplay loop muted playsinline
+         aria-hidden="true" tabindex="-1">
+    <source src="/videos/velorah-hero.mp4" type="video/mp4">
+  </video>
+  <div class="vh-hero__veil" aria-hidden="true"></div>
 
-  <div class="cl-hero__inner">
-    <h1 class="cl-hero__title">zczzzzz 的博客</h1>
-    <span class="cl-hero__divider" aria-hidden="true"></span>
-    <p class="cl-hero__type" id="cl-type-line">
-      <span class="cl-hero__type-text" id="cl-type-text">Sic Parvis Magna</span><span class="cl-hero__cursor cl-cursor--idle" id="cl-cursor" aria-hidden="true"></span>
-    </p>
+  <div class="vh-hero__inner">
+    <h1 class="vh-hero__title vh-rise">Sic <em>Parvis</em> Magna</h1>
+
+    <!-- 打字机副行：id 契约由 source/js/typewriter.js 约定，不可改动。
+         静态首句写在 #cl-type-text 里，供「禁用 JS」与「减弱动效」两种情形兜底。 -->
+    <p class="vh-hero__type vh-rise-1"><span id="cl-type-line"><span id="cl-type-text">微末肇基，乃成巍峨</span><span id="cl-cursor" class="vh-hero__cursor cl-cursor--idle"></span></span></p>
+
+    <!-- 用 <button> 而非 <a>：主题的 swup 只拦截 a[href]，用按钮可避免
+         swup 抢走点击（它对不存在的锚点会回滚到页面顶部）。 -->
+    <button type="button" class="vh-hero__cta liquid-glass vh-rise-2" data-hero-cta>
+      开始阅读 <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+    </button>
   </div>
 </section>
 

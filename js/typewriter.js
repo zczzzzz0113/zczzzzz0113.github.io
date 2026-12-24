@@ -22,8 +22,10 @@
       setTimeout(function () { if (alive()) fn(); }, ms);
     }
 
+    // 多语言循环：同一句格言的十种说法。
+    // 拉丁原句 "Sic Parvis Magna" 已升格为 Hero 主标题（见 overrides/home-banner.ejs），
+    // 这里从中文句开始，避免标题下方紧接着重复一遍拉丁文。
     var LINES = [
-      { t: "Sic Parvis Magna" },
       { t: "微末肇基，乃成巍峨" },
       { t: "From Humble Seeds, Greatness Springs" },
       { t: "Des Petits Riens Naît la Grandeur" },
