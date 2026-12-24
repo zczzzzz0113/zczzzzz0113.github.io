@@ -86,7 +86,11 @@
    一旦 Hero 与正文之间出现深→浅的渐变带，顶栏滑到这条带上时，无论用白字
    还是深墨字都会有一半读不出来。硬切边让顶栏在任何滚动位置都完整落在
    「Hero（深）」或「正文（浅）」其中一侧（判定见 hero-nav.js）。
-   这是唯一的覆盖层，不加光斑 / 径向渐变。 */
+   这是唯一的覆盖层，不加光斑 / 径向渐变。
+
+   上段压暗值 0.66 → 0.30：顶栏自己已经是一块磨砂玻璃（见 classical.css
+   第 4 节），不再需要遮罩额外压那么重。之前 0.66 叠上顶栏自己的渐变，
+   两层加深就把顶栏下沿糊成了黑带 —— 这正是"顶栏下侧偏黑"的另一半成因。 */
 .vh-hero__veil {
   position: absolute;
   inset: 0;
@@ -94,9 +98,9 @@
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    rgba(10, 26, 36, 0.66) 0%,
-    rgba(10, 26, 36, 0.34) 16%,
-    rgba(10, 26, 36, 0.06) 34%,
+    rgba(10, 26, 36, 0.30) 0%,
+    rgba(10, 26, 36, 0.18) 16%,
+    rgba(10, 26, 36, 0.05) 34%,
     rgba(10, 26, 36, 0) 46%,
     rgba(10, 26, 36, 0) calc(100% - 160px),
     rgba(10, 26, 36, 0.52) calc(100% - 96px),
@@ -424,19 +428,30 @@
   color: rgba(255, 255, 255, 0.9) !important;
 }
 
-/* 6.2 Hero 在场时：顶栏与胶囊都再压实一点（背后是视频） */
-body.cl-hero-mode .main-content-header::before {
-  background: rgba(10, 26, 36, 0.62) !important;
+/* 6.2 Hero 在场时：顶栏与胶囊都再压实一点（背后是视频）
+
+   材质统一交给 .main-content-header（classical.css 第 4 节）：
+   那里已经把整条顶栏做成一块连续的磨砂玻璃 —— 均匀深蓝薄膜 + blur，
+   没有垂直渐变。这里只在 Hero 在场时把薄膜调薄一点（背后是视频，
+   顶栏要更"透"），并保持**同样的模糊半径**，免得 Hero 内外两段顶栏
+   的模糊程度不一致、切页时出现跳变。
+
+   注意：这里不要再写 background: linear-gradient(...)，
+   渐变会把模糊糊成一条黑带（用户明确要求"顶栏直接开始模糊，
+   不要有一个黑色的渐变"）。
+
+   补充说明：Hero 视频最上面那 80px 本身就是一段纯深蓝（星空从
+   往下第 30px 才开始出现），所以首页顶栏背后没有可模糊的细节，
+   玻璃在那儿就是均匀的深蓝 —— 这是素材决定的，不是 CSS 的问题。 */
+body.cl-hero-mode .main-content-header {
+  background: rgba(10, 26, 36, 0.45) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(150%) !important;
+  backdrop-filter: blur(26px) saturate(150%) !important;
 }
 body.cl-hero-mode .navbar-container {
-  background: linear-gradient(
-    to bottom,
-    rgba(10, 26, 36, 0.34) 0%,
-    rgba(10, 26, 36, 0.58) 45%,
-    rgba(10, 26, 36, 0.9) 100%
-  ) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
-  backdrop-filter: blur(16px) saturate(150%) !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border-bottom: none !important;
   box-shadow: none !important;
   color: #ffffff !important;

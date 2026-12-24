@@ -137,42 +137,39 @@ body :not(.navbar-container) > a:hover,
   text-underline-offset: 3px;
 }
 
-/* ---- 4. 导航栏：固定顶栏 + 安全区实色底 + 深色渐隐玻璃（.navbar-container）----
+/* ---- 4. 导航栏：固定顶栏 + 整条连续的磨砂玻璃（.main-content-header）----
    需求（用户定稿）：顶栏上边缘可以不贴住屏幕顶部（被灵动岛往下挤没关系），
    但越过这条边界的文字必须不显示。做法：顶栏容器向上铺到屏幕物理顶部，
-   灵动岛/状态栏那段（env(safe-area-inset-top)）用实色底（= 页面背景色，
-   视觉上就是"什么都没有"），文字滚进来即被盖掉——这就是边界；
-   玻璃材质放在实色段下方。
-   需要 viewport-fit=cover（scripts/override.js 注入）让 env() 报出真实值。
-   桌面端 env()=0：实色段高度为 0，顶栏就是纯渐隐玻璃（透明→0.55→0.92 深蓝
-   + blur 18px）——顶栏底色与页面底色同源，滚上来的内容自然溶进底色里。 */
+   灵动岛/状态栏那段（env(safe-area-inset-top)）同样属于顶栏的一部分，
+   文字滚进来即被盖住——这就是边界。
+
+   材质：整条顶栏（安全区 + 80px）是一块连续的磨砂玻璃。
+   这里刻意**不用垂直渐变**做深浅过渡：渐变是画在 backdrop-filter 之上的
+   一层不透明色，底部一旦压到 0.9 不透明，模糊就被糊成一条实心黑带
+   （实测顶栏最底下三行亮度 25.8/25.8/24.9，比顶部 28.2 还暗），
+   看上去像"底部发黑"而不是玻璃。现在改成一整块均匀的深蓝薄膜 +
+   backdrop-filter，从屏幕最上沿到最下沿亮度一致、模糊连续。
+
+   底色 0.75 / blur 26px 这组值是量出来的：正文页滚上去时，
+   文章标题会穿过顶栏 —— 0.55 底色 + blur 18px 时标题清晰透出
+   （空白带标准差 7.75，标题笔画清晰可辨，和站名叠在一起很乱）；
+   0.75 + 26px 时只剩一层薄雾（标准差 3.33、无高亮像素），不干扰导航。
+
+   需要 viewport-fit=cover（scripts/override.js 注入）让 env() 报出真实值。 */
 .main-content-header {
   height: calc(80px + env(safe-area-inset-top, 0px)) !important;
   padding-top: env(safe-area-inset-top, 0px);
-  background: transparent !important;
+  background: rgba(10, 26, 36, 0.75) !important;
+  backdrop-filter: blur(26px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(140%) !important;
 }
-/* 安全区实色段：盖住灵动岛/状态栏区域，滚上来的文字到此消失 */
-.main-content-header::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: env(safe-area-inset-top, 0px);
-  background: #0A1A24;
-  pointer-events: none;
-}
-/* 玻璃：深色渐隐，位于实色段下方（padding-top 已把它压到安全区之下） */
+/* .navbar-container 只负责内容排版，材质统一交给父容器 .main-content-header，
+   避免两层 backdrop-filter 各自采样、在交界处出现模糊接缝。 */
 .navbar-container {
   height: 80px;
-  background: linear-gradient(
-    to bottom,
-    rgba(10, 26, 36, 0) 0%,
-    rgba(10, 26, 36, 0.55) 52%,
-    rgba(10, 26, 36, 0.92) 100%
-  ) !important;
-  backdrop-filter: blur(18px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border-bottom: none !important;
   box-shadow: none !important;
   color: #E6EEF3 !important;

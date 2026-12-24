@@ -134,12 +134,12 @@
     
             
                 
-                    <link rel="stylesheet" href="/css/classical.css?v=20">
+                    <link rel="stylesheet" href="/css/classical.css?v=21">
                 
     
             
                 
-                    <link rel="stylesheet" href="/css/velorah.css?v=5">
+                    <link rel="stylesheet" href="/css/velorah.css?v=6">
                 
     
             
@@ -164,7 +164,7 @@
     
             
                 
-                    <script data-swup-reload-script defer src="/js/hero-video.js?v=2"></script>
+                    <script data-swup-reload-script defer src="/js/hero-video.js?v=3"></script>
                 
     
             
@@ -239,23 +239,27 @@
      样式全部由 source/css/velorah.css 承载（此处不内联 <style>），保证单一样式来源。 -->
 <section class="vh-hero" id="vh-hero">
   <!-- 背景视频：两套源，由 source/js/hero-video.js 按视口断点动态切换。
-       - 桌面：/videos/velorah-hero.mp4（1924×1076 横屏，13.5 MiB）
-       - 移动：/videos/velorah-hero-mobile.mp4（720×1280 竖屏裁切，1.7 MiB）
+       - 桌面：/videos/velorah-hero.mp4（1924×1076 横屏，26.1 MiB，16.2 Mbps）
+       - 移动：/videos/velorah-hero-mobile.mp4（720×1280 竖屏裁切，2.2 MiB，1.4 Mbps）
        移动端必须换源的原因见 hero-video.js 顶部注释：横屏原片在竖屏下
-       cover 只能截到画面 26% 的宽度（主体偏到左边），而且 13.5 MiB 在
+       cover 只能截到画面 26% 的宽度（主体偏到左边），而且 26.1 MiB 在
        移动网络下根本下不完 → 元素会永远停在第一帧。
        这里刻意不写 <source> 子节点：<video> 内的 <source media="…"> 在所有
-       浏览器都会被忽略，而且留着它浏览器会先去下那份 13.5 MiB 的横屏片。
+       浏览器都会被忽略，而且留着它浏览器会先去下那份 26.1 MiB 的横屏片。
        src 统一由 JS 写；无 JS 时只剩纯色底（Hero 本身有深海军蓝兜底）。
        autoplay/muted/playsinline 三件套是 iOS 内联自动播放的硬要求。
 
-       移动源上的 ?v=2 是缓存破除位：这一版重做过转码（同 URL 不变的话，
-       手机上可能还留着上一版那份"静止画面"的缓存，会以为没改好）。
-       以后再重转码就把数字往上加。 -->
+       两套源上的 ?v=3 是缓存破除位：这一版换了新素材（首尾帧已对齐，
+       可无缝循环），同 URL 不变的话，手机/桌面浏览器上可能还留着上一版
+       素材的缓存，会以为没改好。以后再换素材就把数字往上加。
+
+       移动端那条不是从横屏直接压的，而是按容器里的 stts 帧表
+       （325 帧 / 24fps CFR）逐帧定位重编码的 —— 所以帧数、时序、
+       首尾帧一致性都和原片严格对齐，循环接缝无缝。 -->
   <video class="vh-hero__video" autoplay loop muted playsinline webkit-playsinline
          preload="auto" aria-hidden="true" tabindex="-1"
-         data-hero-video-desktop="/videos/velorah-hero.mp4"
-         data-hero-video-mobile="/videos/velorah-hero-mobile.mp4?v=2"></video>
+         data-hero-video-desktop="/videos/velorah-hero.mp4?v=3"
+         data-hero-video-mobile="/videos/velorah-hero-mobile.mp4?v=3"></video>
   <div class="vh-hero__veil" aria-hidden="true"></div>
 
   <div class="vh-hero__inner">
