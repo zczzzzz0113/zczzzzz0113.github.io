@@ -139,7 +139,7 @@
     
             
                 
-                    <link rel="stylesheet" href="/css/velorah.css?v=4">
+                    <link rel="stylesheet" href="/css/velorah.css?v=5">
                 
     
             
@@ -160,6 +160,11 @@
             
                 
                     <script data-swup-reload-script defer src="/js/hero-nav.js"></script>
+                
+    
+            
+                
+                    <script data-swup-reload-script defer src="/js/hero-video.js"></script>
                 
     
             
@@ -233,12 +238,20 @@
           作为主标题的多语回声；中文简介取自本站真实内容。
      样式全部由 source/css/velorah.css 承载（此处不内联 <style>），保证单一样式来源。 -->
 <section class="vh-hero" id="vh-hero">
-  <!-- 不设 poster：视频未就绪时直接露出 Hero 的纯色底（#0A1A24），
-       不再先闪一张静态底图。 -->
-  <video class="vh-hero__video" autoplay loop muted playsinline
-         aria-hidden="true" tabindex="-1">
-    <source src="/videos/velorah-hero.mp4" type="video/mp4">
-  </video>
+  <!-- 背景视频：两套源，由 source/js/hero-video.js 按视口断点动态切换。
+       - 桌面：/videos/velorah-hero.mp4（1924×1076 横屏，13.5 MiB）
+       - 移动：/videos/velorah-hero-mobile.mp4（720×1280 竖屏裁切，0.19 MiB）
+       移动端必须换源的原因见 hero-video.js 顶部注释：横屏原片在竖屏下
+       cover 只能截到画面 26% 的宽度（主体偏到左边），而且 13.5 MiB 在
+       移动网络下根本下不完 → 元素会永远停在第一帧。
+       这里刻意不写 <source> 子节点：<video> 内的 <source media="…"> 在所有
+       浏览器都会被忽略，而且留着它浏览器会先去下那份 13.5 MiB 的横屏片。
+       src 统一由 JS 写；无 JS 时只剩纯色底（Hero 本身有深海军蓝兜底）。
+       autoplay/muted/playsinline 三件套是 iOS 内联自动播放的硬要求。 -->
+  <video class="vh-hero__video" autoplay loop muted playsinline webkit-playsinline
+         preload="auto" aria-hidden="true" tabindex="-1"
+         data-hero-video-desktop="/videos/velorah-hero.mp4"
+         data-hero-video-mobile="/videos/velorah-hero-mobile.mp4"></video>
   <div class="vh-hero__veil" aria-hidden="true"></div>
 
   <div class="vh-hero__inner">

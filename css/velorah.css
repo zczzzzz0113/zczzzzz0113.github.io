@@ -514,3 +514,55 @@ body.cl-hero-mode.navbar-drawer-show .navbar-bar-middle {
     transform: none !important;
   }
 }
+
+/* ---- 8. 移动端取景 ----
+   竖屏版（720×1280）是为手机竖屏裁的：主体人物与发光屏居中，
+   天空在上、花丛在下。竖屏手机下容器长宽比与视频接近，cover 裁掉一点
+   边即可，主体自然还在中间。
+
+   横握手机是另一回事：容器变成 844×390（长宽比 2.16），竖屏版被 cover
+   放大到只剩中间约 1/4 高度的一条，默认取景正好落在满是星星的天空上，
+   人物被切到画面外。object-position 下移到人物/发光屏所在的偏下区域，
+   换取主体入镜。 */
+@media (max-width: 932px) and (orientation: landscape) {
+  .vh-hero__video {
+    object-position: 50% 72%;
+  }
+}
+
+/* ---- 9. 窄屏顶栏：把横向导航挤进一行 ----
+   主题的横向导航要占「站名 + 6 个导航胶囊 + 容器左右 padding」约 852px
+   （实测：站名 198 + 胶囊 558 + padding 96），而主题切汉堡抽屉的断点
+   在 768px —— 769~852px 这一段放不下，导航文字会折行（"首页" 断成
+   "首/页"），站名也断成两行。横握手机正好落在这一段
+   （iPhone 竖屏 390 / 横屏 844 / Pro Max 932 逻辑像素）。
+
+   这里把窄屏下的横向导航整体收窄：站名字号降一档、胶囊左右内边距收窄、
+   禁止换行，最窄的 769px 也放得下（实测收窄后总宽 731px）。
+   注意要覆盖 velorah.css 第 6.1 节给 .navbar-item a 写的
+   padding: 7px 15px !important —— 同特异度靠"写在后面"取胜。 */
+@media (max-width: 900px) {
+  .navbar-container .navbar-content .left {
+    flex-shrink: 0;
+  }
+  .navbar-container .logo-title,
+  .navbar-container .logo-title h1 {
+    white-space: nowrap;
+  }
+  .navbar-list .navbar-item {
+    flex-shrink: 0;
+  }
+  .navbar-list .navbar-item a {
+    padding: 6px 10px !important;
+    white-space: nowrap;
+  }
+}
+/* 站名字号单独处理：主题在 ≤768px 时已经降过档（1.7rem×0.9 / ×0.8），
+   只有 769~900px 这一段还沿用桌面的 1.7rem（实测占 198px），需要降一档，
+   否则它会把导航胶囊挤到换行。竖屏不覆盖，让主题自己的档位生效。 */
+@media (min-width: 769px) and (max-width: 900px) {
+  .navbar-container .logo-title,
+  .navbar-container .logo-title h1 {
+    font-size: 1.25rem !important;
+  }
+}
