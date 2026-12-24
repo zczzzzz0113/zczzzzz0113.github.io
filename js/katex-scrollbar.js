@@ -6,14 +6,14 @@
  *   两端的系统箭头按钮一定会露出来（display:none、单按钮选择器、
  *   透明化、把所有子伪元素列一遍，四种写法逐一实测过，全都不生效）。
  *   scrollbar-width:none 是唯一能把箭头连同外框一起消掉的手段。
- *   代价是没有了系统滚动条，于是自己画一条：公式块底部一条极细的轨道，
- *   上面一颗胶囊滑块，位置随滚动同步，hover 时转成站点的古铜金。
+ *   代价是没有了系统滚动条，于是自己画一条：公式块底部一条轨道，
+ *   上面一颗胶囊滑块，位置随滚动同步，配色与博客右侧主滚动条一致。
  *
- * 为什么指示条只做"提示 + 进度"、不做成可拖动的：
- *   桌面端浏览器默认不允许拖动溢出内容（要 Shift+滚轮或触控板），
- *   触摸滑动只在移动端天然可用。做成可拖动就得自己接管指针事件、
- *   反向驱动 scrollLeft，反而容易和公式的文本选择打架。
- *   真正怎么滚，交给滚轮 / 触控板 / 手指，指示条只负责说明"还有内容"。
+ * 滑块可以按住拖动：
+ *   指示条是绝对定位的伪元素，指针事件落在宿主 <p class="katex-block"> 上，
+ *   所以按 Y 坐标判断"是否点在条上"，再把指针位移按比例换算成 scrollLeft。
+ *   滑块本身的行程 = 轨道宽 - 滑块宽，指针走完全程正好滚到底。
+ *   点在轨道空白处则先跳到那个位置再转成相对拖动（和系统滚动条一致）。
  *
  * 指示条画在 <p class="katex-block">（公式块的直接父容器）上，
  * 而不是公式块内部 —— 公式块自己就是滚动容器，挂在它里面的元素
@@ -31,6 +31,12 @@
   window.__vhKSB = ctrl;
 
   var ro = null;   // ResizeObserver：字体/图片加载后公式宽度会变，要重算
+  var drag = null; // 正在拖动的滑块
+
+  /* 指示条的几何，必须与 classical.css 里 p.katex-block::after 的
+   * height / bottom 对齐，否则"点在条上"和"点在条外"会判错。 */
+  var BAR_H = 5;
+  var BAR_GAP = 3;
 
   /* ---- 2. 指示条的绘制 ------------------------------------------- */
 
@@ -76,13 +82,73 @@
             });
             ro.observe(el);
           }
+
+          host.addEventListener('pointerdown', function (e) {
+            beginDrag(e, host, el);
+          }, { signal: signal });
         })(el, host);
       }
       update(host, el);
     }
   }
 
-  /* ---- 3. 初始化 / 切页 ------------------------------------------- */
+  // 指针移动 / 抬起：挂在 document 上，拖出公式块也要继续跟手
+  document.addEventListener('pointermove', onMove, { passive: false, signal: signal });
+  document.addEventListener('pointerup', endDrag, { signal: signal });
+  document.addEventListener('pointercancel', endDrag, { signal: signal });
+
+  /* ---- 3. 拖动 ------------------------------------------------- */
+
+  function beginDrag(e, host, el) {
+    var max = el.scrollWidth - el.clientWidth;
+    if (max <= 1) return;
+
+    // 指示条画在段落底部（绝对定位的 ::after），事件落在宿主 p.katex-block 上。
+    // 用公式块自身的矩形判断指针是不是落在条上，避免误伤公式文字的拖选。
+    var er = el.getBoundingClientRect();
+    var barTop = er.bottom - BAR_GAP - BAR_H;
+    if (e.clientY < barTop) return;
+
+    var trackW = el.offsetWidth;
+    var thumbW = Math.max(28, Math.round(trackW * el.clientWidth / el.scrollWidth));
+    var clickX = e.clientX - er.left;
+
+    // 点在轨道空白处：先跳到那个位置，再转成相对拖动
+    if (clickX < 0 || clickX > thumbW) {
+      el.scrollLeft = (clickX / trackW) * max;
+    }
+
+    drag = {
+      host: host,
+      el: el,
+      max: max,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startScroll: el.scrollLeft,
+      // 指针位移 → 滚动位移的换算：滑块在轨道上的行程
+      ratio: max / Math.max(1, trackW - thumbW),
+    };
+    host.classList.add('vh-k-dragging');
+    try { host.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  function onMove(e) {
+    if (!drag) return;
+    var next = drag.startScroll + (e.clientX - drag.startX) * drag.ratio;
+    drag.el.scrollLeft = Math.max(0, Math.min(drag.max, next));
+    e.preventDefault();
+  }
+
+  function endDrag() {
+    if (!drag) return;
+    drag.host.classList.remove('vh-k-dragging');
+    try { drag.host.releasePointerCapture(drag.pointerId); } catch (err) {}
+    drag = null;
+  }
+
+  /* ---- 4. 初始化 / 切页 ------------------------------------------- */
 
   function init() {
     attach();

@@ -616,8 +616,10 @@ body :not(.navbar-container) > a:hover,
    代价是没有了系统滚动条，于是自己画一条（见下方 p.katex-block::after）：
    公式块底部一条极细的轨道 + 一颗胶囊滑块，位置随滚动同步。
 
-   滑块配色：默认是站点的浅蓝灰（--second-text-color 淡版），
-   hover 转成古铜金（--primary-color 淡版）—— 与顶栏、导航胶囊同一套语言。 */
+   滑块配色：直接复用博客右侧主滚动条那一套变量
+   （--scrollbar-color 淡蓝 #1D3B4A → --scrollbar-color-hover 稍深的蓝 #2A5266），
+   这样公式里的指示条和页面右边那条竖滚动条看起来是同一样东西。
+   指示条可以按住拖动（pointer-events:auto + JS 反向驱动 scrollLeft）。 */
 .katex-display {
   scrollbar-width: none;          /* Firefox / Chrome 121+ */
   -ms-overflow-style: none;       /* 旧 Edge */
@@ -639,12 +641,12 @@ p.katex-block::after {
   left: var(--vh-k-track-x, 0px);
   bottom: 3px;
   width: var(--vh-k-track-w, 0px);
-  height: 3px;
+  height: 5px;
   border-radius: 999px;
-  /* 轨道 */
-  background-color: rgba(169, 189, 201, 0.07);
-  /* 滑块 */
-  background-image: linear-gradient(to right, rgba(169, 189, 201, 0.32), rgba(169, 189, 201, 0.32));
+  /* 轨道：博客主滚动条那个蓝的淡版 */
+  background-color: rgba(29, 59, 74, 0.45);
+  /* 滑块：直接复用博客右侧主滚动条的配色，悬停时用它的 hover 色 */
+  background-image: linear-gradient(to right, var(--scrollbar-color), var(--scrollbar-color));
   background-repeat: no-repeat;
   background-size: var(--vh-k-thumb-w, 0px) 100%;
   background-position: var(--vh-k-thumb-x, 0px) 0;
@@ -652,14 +654,21 @@ p.katex-block::after {
   transition: opacity 0.25s ease, background-color 0.2s ease;
   pointer-events: none;
 }
-/* 只有公式放不下时才亮出指示条 */
+/* 只有公式放不下时才亮出指示条；此时它可以按住拖动 */
 p.katex-block.vh-k-overflow::after {
   opacity: 1;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
 }
-/* 悬停时滑块转成古铜金，提示"这里能拖" */
-p.katex-block:hover::after {
-  background-color: rgba(201, 169, 106, 0.10);
-  background-image: linear-gradient(to right, rgba(201, 169, 106, 0.70), rgba(201, 169, 106, 0.70));
+/* 悬停：和博客右侧主滚动条同一套变色（淡蓝 → 稍深的蓝） */
+p.katex-block.vh-k-overflow:hover::after {
+  background-color: rgba(42, 82, 102, 0.45);
+  background-image: linear-gradient(to right, var(--scrollbar-color-hover), var(--scrollbar-color-hover));
+}
+/* 拖动中 */
+p.katex-block.vh-k-dragging::after {
+  cursor: grabbing;
 }
 /* ---- 16. 窄屏下分数线加粗，避免亚像素渲染把线"吃掉" ----
    KaTeX 的分数线是 border-bottom-width:0.04em（内联样式），正常字号下约 0.64px，
