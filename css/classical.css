@@ -600,6 +600,67 @@ body :not(.navbar-container) > a:hover,
     font-size: 0.82em;
   }
 }
+
+/* ---- 15.1 公式块横向滚动：隐藏原生条 + 自绘细指示条 ----
+   主题的全局滚动条样式（common/basic.styl）只挂在 html/body 上，
+   而 .katex-display 是独立的滚动容器、不继承伪元素样式 —— 于是公式
+   一旦超宽，露出来的就是浏览器默认滚动条：两端各一个箭头按钮，
+   轨道还带底色和边框，跟整站的深空玻璃调完全不像。
+
+   为什么连原生滚动条一起隐藏：
+   Chromium 的 ScrollbarThemeAura 不允许用 CSS 单独隐藏
+   ::-webkit-scrollbar-button —— display / width / height 全部无效，
+   两端的系统箭头按钮一定会露出来（display:none、单按钮选择器、
+   透明化、把所有子伪元素列一遍，四种写法逐一实测过，全都不生效）。
+   scrollbar-width:none 是唯一能把箭头连同外框一起消掉的手段。
+   代价是没有了系统滚动条，于是自己画一条（见下方 p.katex-block::after）：
+   公式块底部一条极细的轨道 + 一颗胶囊滑块，位置随滚动同步。
+
+   滑块配色：默认是站点的浅蓝灰（--second-text-color 淡版），
+   hover 转成古铜金（--primary-color 淡版）—— 与顶栏、导航胶囊同一套语言。 */
+.katex-display {
+  scrollbar-width: none;          /* Firefox / Chrome 121+ */
+  -ms-overflow-style: none;       /* 旧 Edge */
+}
+.katex-display::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* 指示条挂在公式块的父容器（p.katex-block）上 —— 公式块自己是滚动容器，
+   挂在它里面的元素会跟着内容横向滚走。 */
+p.katex-block {
+  position: relative;
+}
+p.katex-block::after {
+  content: '';
+  position: absolute;
+  left: var(--vh-k-track-x, 0px);
+  bottom: 3px;
+  width: var(--vh-k-track-w, 0px);
+  height: 3px;
+  border-radius: 999px;
+  /* 轨道 */
+  background-color: rgba(169, 189, 201, 0.07);
+  /* 滑块 */
+  background-image: linear-gradient(to right, rgba(169, 189, 201, 0.32), rgba(169, 189, 201, 0.32));
+  background-repeat: no-repeat;
+  background-size: var(--vh-k-thumb-w, 0px) 100%;
+  background-position: var(--vh-k-thumb-x, 0px) 0;
+  opacity: 0;
+  transition: opacity 0.25s ease, background-color 0.2s ease;
+  pointer-events: none;
+}
+/* 只有公式放不下时才亮出指示条 */
+p.katex-block.vh-k-overflow::after {
+  opacity: 1;
+}
+/* 悬停时滑块转成古铜金，提示"这里能拖" */
+p.katex-block:hover::after {
+  background-color: rgba(201, 169, 106, 0.10);
+  background-image: linear-gradient(to right, rgba(201, 169, 106, 0.70), rgba(201, 169, 106, 0.70));
+}
 /* ---- 16. 窄屏下分数线加粗，避免亚像素渲染把线"吃掉" ----
    KaTeX 的分数线是 border-bottom-width:0.04em（内联样式），正常字号下约 0.64px，
    在移动端缩放成 0.82em 后只剩约 0.52px。低于 1 物理像素的边框会被抗锯齿按位置
