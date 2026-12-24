@@ -13,7 +13,18 @@
  *   指示条是绝对定位的伪元素，指针事件落在宿主 <p class="katex-block"> 上，
  *   所以按 Y 坐标判断"是否点在条上"，再把指针位移按比例换算成 scrollLeft。
  *   滑块本身的行程 = 轨道宽 - 滑块宽，指针走完全程正好滚到底。
- *   点在轨道空白处则先跳到那个位置再转成相对拖动（和系统滚动条一致）。
+ *   按在轨道任何位置都是**相对拖动**，不做"点击跳转"——按偏一点就突然跳位
+ *   比不跳更让人摸不着头脑。
+ *
+ * 命中区比视觉条高得多：
+ *   视觉条只有 5px，鼠标（更别说手指）根本按不中，按偏一点就落到公式上，
+ *   变成"选中了文字"而不是拖动滑块。所以另有一层透明的 ::before 命中层
+ *   （12px，铺在公式块底部的 padding 区域里，那里没有公式内容）。
+ *   判定用的是命中层高度，不是视觉条高度。
+ *
+ * 只接管鼠标，触摸一律交给原生滑动：
+ *   手指在公式上左右滑，本来就该滚动公式内容 —— 那是移动端最自然的操作。
+ *   把触摸也接管成"拖滑块"反而是倒退，所以按 pointerType 区分。
  *
  * 指示条画在 <p class="katex-block">（公式块的直接父容器）上，
  * 而不是公式块内部 —— 公式块自己就是滚动容器，挂在它里面的元素
@@ -33,10 +44,12 @@
   var ro = null;   // ResizeObserver：字体/图片加载后公式宽度会变，要重算
   var drag = null; // 正在拖动的滑块
 
-  /* 指示条的几何，必须与 classical.css 里 p.katex-block::after 的
-   * height / bottom 对齐，否则"点在条上"和"点在条外"会判错。 */
+  /* 指示条的几何，必须与 classical.css 里 p.katex-block::before / ::after 对齐，
+   * 否则"点在条上"和"点在条外"会判错。
+   *   BAR_H  = 视觉条高度（CSS ::after 的 height）
+   * 命中层高度不在这里写死 —— 直接读计算样式，改 CSS 就不用同步改 JS。
+   * 命中区比视觉条高得多：5px 的条鼠标根本按不中，按偏一点就变成选中公式文字。 */
   var BAR_H = 5;
-  var BAR_GAP = 0;
 
   /* ---- 2. 指示条的绘制 ------------------------------------------- */
 
@@ -103,20 +116,19 @@
     var max = el.scrollWidth - el.clientWidth;
     if (max <= 1) return;
 
-    // 指示条画在段落底部（绝对定位的 ::after），事件落在宿主 p.katex-block 上。
-    // 用公式块自身的矩形判断指针是不是落在条上，避免误伤公式文字的拖选。
+    // 只接管鼠标。触摸时手指在公式上左右滑本来就该滚动公式内容，
+    // 被"拖滑块"接管反而反常 —— 触摸一律交给原生滑动。
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+
+    // 指示条的命中层是绝对定位的 ::before，事件落在宿主 p.katex-block 上。
+    // 用公式块自身的矩形判断指针是不是落在命中区里，避免误伤公式文字的拖选。
     var er = el.getBoundingClientRect();
-    var barTop = er.bottom - BAR_GAP - BAR_H;
+    var hitH = parseFloat(getComputedStyle(host, '::before').height) || 12;
+    var barTop = er.bottom - hitH;
     if (e.clientY < barTop) return;
 
     var trackW = el.offsetWidth;
     var thumbW = Math.max(28, Math.round(trackW * el.clientWidth / el.scrollWidth));
-    var clickX = e.clientX - er.left;
-
-    // 点在轨道空白处：先跳到那个位置，再转成相对拖动
-    if (clickX < 0 || clickX > thumbW) {
-      el.scrollLeft = (clickX / trackW) * max;
-    }
 
     drag = {
       host: host,
