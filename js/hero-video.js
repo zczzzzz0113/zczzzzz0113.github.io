@@ -7,7 +7,7 @@
  *        截到画面 26% 的宽度，主体人物被推到左边 27% 处。
  *     2) 卡在同一帧 —— 13.5 MiB 在移动网络下下不完，元素会一直停在第一帧
  *        （readyState=0、currentTime=0），用户看到的就是一张静止的图。
- *   所以另存一份竖屏裁切版（720×1280 / 0.19 MiB，主体居中），
+ *   所以另存一份竖屏裁切版（720×1280 / 1.7 MiB，主体居中），
  *   移动端直接换源，别让手机去下横屏片。
  *
  * 为什么必须用 JS 换 src：
@@ -16,10 +16,15 @@
  *
  * 其它细节：
  *   - 模板里刻意不写 <source> 子节点：留着它浏览器会先去下那份 13.5 MiB
- *     的横屏片，JS 换源前的这几秒等于白下。无 JS 时 Hero 只剩纯色底兜底。
+ *     的横屏片，JS 换源前的这几秒等于白下。无 JS 时只剩纯色底兜底。
+ *   - 换源后不调 load()：iOS Safari 上「刚设完 src 就 load()」会把刚发起
+ *     的加载取消掉，视频永远起不来。按规范 src 属性一变就会自动触发
+ *     资源选择算法，不需要手动 load。
  *   - iOS 低电量模式 / 用户关过"自动播放"时，play() 会被拒。捕获 rejection，
- *     等第一次用户交互（pointerdown / touchstart / click）再补播一次。
- *   - prefers-reduced-motion: reduce 时不自动播放，停在首帧。
+ *     等第一次用户交互（pointerdown / touchstart / click）再补播一次；
+ *     另外在 canplay / loadeddata 时也补一次，覆盖 iOS 上首次 play 被丢掉
+ *     的情况。
+ *   - 页面从后台切回来时，手机浏览器可能已经把视频暂停了 —— 补一次 play。
  *   - swup 切页：主题会给 inject.head 注入的 <script> 自动加
  *     data-swup-reload-script，本文件每次切页都会重跑 —— 用 AbortController
  *     注销上一轮的监听，并把旧页面的 video 卸干净（与 hero-nav.js 同一套路）。
@@ -53,8 +58,6 @@
   // 主体跑偏，同样换竖屏版。上限 1400px，免得 4K 竖屏把 720p 源放得太糊。
   var MQ_PORTRAIT = '(orientation: portrait) and (max-width: 1400px)';
 
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
   function pickSrc(video) {
     var mobile = video.getAttribute('data-hero-video-mobile');
     var desktop = video.getAttribute('data-hero-video-desktop');
@@ -72,16 +75,10 @@
     try {
       video.pause();
       video.removeAttribute('src');
-      video.load();
     } catch (e) {}
   }
 
   function start(video) {
-    if (reducedMotion.matches) {
-      // 用户要求减少动效：停在首帧，不自动播放。
-      try { video.pause(); } catch (e) {}
-      return;
-    }
     if (!video.paused) return;
     var p;
     try {
@@ -98,6 +95,18 @@
         video.setAttribute('data-hero-video-blocked', '1');
       });
     }
+  }
+
+  // 资源就绪后再补一次播放：iOS 上第一次 play() 有时会被丢掉，
+  // 等 canplay / loadeddata 之后再试一次成功率更高。
+  function retryOnReady(video) {
+    var done = function () {
+      video.removeEventListener('canplay', done);
+      video.removeEventListener('loadeddata', done);
+      start(video);
+    };
+    video.addEventListener('canplay', done);
+    video.addEventListener('loadeddata', done);
   }
 
   // 交互补播：只在元素确实被标记为"自动播放被拒"时才动手。
@@ -117,17 +126,25 @@
     }
   }
 
+  // 从后台切回前台：手机浏览器可能已经把视频暂停了，补一次播放。
+  function onVisibility() {
+    if (document.hidden) return;
+    var videos = document.querySelectorAll('.vh-hero__video');
+    for (var i = 0; i < videos.length; i++) start(videos[i]);
+  }
+
   function apply(video, force) {
     var url = pickSrc(video);
     if (!url) return;
     if (!force && video.getAttribute('data-hero-video-current') === url) {
-      // 源没变，别重新 load()（会把已经播到一半的视频打回第一帧）
+      // 源没变，别重新换源（会把已经播到一半的视频打回第一帧）
       start(video);
       return;
     }
     video.setAttribute('data-hero-video-current', url);
+    // 换源。不要再调 load() —— iOS Safari 会把刚发起的加载取消掉。
     video.src = url;
-    try { video.load(); } catch (e) {}
+    retryOnReady(video);
     start(video);
   }
 
@@ -147,7 +164,7 @@
     apply(video);
   }
 
-  // 断点变化（转屏 / 折叠屏展开 / 拖窗口）：换源后重新 load。
+  // 断点变化（转屏 / 折叠屏展开 / 拖窗口）：换源后重新起播。
   function onBreakpointChange() {
     var video = document.querySelector('.vh-hero__video');
     if (!video) return;
@@ -173,6 +190,7 @@
   document.addEventListener('pointerdown', onGesture, gestureOpts);
   document.addEventListener('touchstart', onGesture, gestureOpts);
   document.addEventListener('click', onGesture, gestureOpts);
+  document.addEventListener('visibilitychange', onVisibility, { signal: signal });
 
   // swup 切页后重新接管新的 video 元素
   document.addEventListener('swup:page:view', function () {
