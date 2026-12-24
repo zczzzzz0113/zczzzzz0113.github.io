@@ -36,7 +36,7 @@
   /* 指示条的几何，必须与 classical.css 里 p.katex-block::after 的
    * height / bottom 对齐，否则"点在条上"和"点在条外"会判错。 */
   var BAR_H = 5;
-  var BAR_GAP = 3;
+  var BAR_GAP = 0;
 
   /* ---- 2. 指示条的绘制 ------------------------------------------- */
 

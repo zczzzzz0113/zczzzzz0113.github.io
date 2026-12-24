@@ -589,7 +589,10 @@ body :not(.navbar-container) > a:hover,
 .katex-display {
   overflow-x: auto !important;
   overflow-y: hidden !important;
-  padding: 0.5em 0 !important;
+  /* 下 padding 留到 0.78em：指示条（高 5px，贴段落底边）就落在它里面，
+     公式内容底部到条顶因此留出约 7px 的空隙，不会贴死。
+     0.78em 只比原来的 0.5em 多 4.5px，对不溢出的公式也几乎无感。 */
+  padding: 0.5em 0 0.78em !important;
   -webkit-overflow-scrolling: touch;
 }
 .katex-display > .katex {
@@ -639,7 +642,7 @@ p.katex-block::after {
   content: '';
   position: absolute;
   left: var(--vh-k-track-x, 0px);
-  bottom: 3px;
+  bottom: 0;
   width: var(--vh-k-track-w, 0px);
   height: 5px;
   border-radius: 999px;
