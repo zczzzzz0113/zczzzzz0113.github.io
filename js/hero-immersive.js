@@ -7,9 +7,9 @@
  *
  * 边界（这三条是刻意的，不是偷懒）：
  *   1) 只在首页生效 —— 页面上必须存在 .vh-hero。
- *   2) 只在页面最顶端生效。**用户只要往下滑过一点点**（哪怕 1px），
- *      本次会话就不再自动收起：用户已经用滚动表明"我想看内容"，
- *      别再自作主张把界面藏起来。
+ *   2) 只在页面最顶端生效。往下滑了就退出沉浸、停止计时；
+ *      **再滑回顶部，重新开始计时**，3 秒后可以再次收起 ——
+ *      用户是"回到顶部想重新看一眼"，不是"我不要这个功能"。
  *   3) prefers-reduced-motion 下不启用 —— 这类"自动改变界面状态"的行为，
  *      正是减弱动效的用户不想要的。
  *
@@ -37,7 +37,6 @@
 
   var timer = null;
   var lastActivity = 0;   // 最后一次用户活动的时间戳
-  var userScrolled = false; // 用户主动滚动过 -> 本次会话不再自动收起
   var immersive = false;
 
   /* ---- 2. 状态 --------------------------------------------------- */
@@ -56,7 +55,7 @@
   }
 
   function canTrigger() {
-    return hasHero() && atTop() && !userScrolled && !reduceMotion();
+    return hasHero() && atTop() && !reduceMotion();
   }
 
   function setImmersive(on) {
@@ -108,13 +107,13 @@
 
   function onScroll() {
     if (!atTop()) {
-      // 往下滑了一点：取消沉浸，并且本次会话不再自动触发
-      userScrolled = true;
+      // 离开顶部：退出沉浸并停止计时
       setImmersive(false);
       stop();
       return;
     }
-    // 回到顶部（但之前没滚动过的话才继续计时）
+    // 回到顶部：重新开始计时 —— 3 秒无操作后可以再次收起。
+    // 用户是"滑回顶部想重新看一眼"，不是"我不要这个功能"。
     onActivity();
   }
 
@@ -133,7 +132,6 @@
   function init() {
     if (!hasHero()) {
       // 切到非首页：把顶栏放回来，别把上一个页面留在收起状态
-      userScrolled = true;
       setImmersive(false);
       stop();
       return;
