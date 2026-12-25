@@ -26,7 +26,7 @@
     // 拉丁原句 "Sic Parvis Magna" 已升格为 Hero 主标题（见 overrides/home-banner.ejs），
     // 这里从中文句开始，避免标题下方紧接着重复一遍拉丁文。
     var LINES = [
-      { t: "微末肇基，乃成巍峨" },
+      { t: "伟大始于微末" },
       { t: "From Humble Seeds, Greatness Springs" },
       { t: "Des Petits Riens Naît la Grandeur" },
       { t: "De lo Ínfimo Surge lo Sublime" },
