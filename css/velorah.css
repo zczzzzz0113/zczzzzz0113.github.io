@@ -129,17 +129,24 @@
   font-family: "Instrumental Serif", "Noto Serif SC Web", Georgia,
     "Songti SC", STSong, SimSun, serif !important;
   font-weight: 400 !important;
-  font-size: clamp(3rem, 9vw, 7rem) !important;
+  font-size: clamp(3.25rem, 9.8vw, 7.6rem) !important;
   line-height: 0.98 !important;
   letter-spacing: -0.025em !important;
   color: #ffffff !important;
   text-wrap: balance;
 }
 /* 降对比片段：对应方案中 muted-foreground 的强调处理。
-   "Parvis"（微末）退后，"Sic / Magna"（自此 / 伟大）前突。 */
+   "Parvis"（微末）退后，"Sic / Magna"（自此 / 伟大）前突。
+
+   字距单独处理：Instrument Serif 的 r 与 v 字形本身就挨得极近，
+   标题那 -0.025em 的负字距会让它们真正叠在一起（实测"rv"糊成一团）。
+   这跟字号放大无关 —— 放大前（112px / -2.8px）同样叠。
+   这里给这个片段一点正字距把 v 推开，顺带让它比 "Sic / Magna" 更疏散，
+   正好呼应它"退后"的定位。 */
 .vh-hero__title em {
   font-style: normal;
   color: rgba(255, 255, 255, 0.56) !important;
+  letter-spacing: 0.03em !important;
 }
 
 /* 打字机副行：多语言循环（typewriter.js 驱动），沿用纸感衬线栈以覆盖
@@ -166,12 +173,12 @@
 /* 圆点光标 */
 .vh-hero__cursor {
   display: inline-block;
-  width: 0.44em;
-  height: 0.44em;
-  margin-inline-start: 0.36em;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline-start: 0.38em;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.86) !important;
-  vertical-align: 0.08em;
+  vertical-align: 0.09em;
 }
 
 /* 中文简介（已下线：Hero 只留标题 + 打字机 + CTA） */
@@ -500,6 +507,36 @@ body.cl-hero-mode.navbar-drawer-show .navbar-bar-middle {
   background: transparent !important;
 }
 
+/* ---- 6.5 沉浸模式：3 秒无操作后收起顶栏、隐去 CTA ----
+   由 source/js/hero-immersive.js 在「首页 + 页面在顶端 + 3 秒无任何操作」
+   时给 body 加 .cl-hero-immersive。
+
+   顶栏收起用 transform 而不是 display/visibility：
+     顶栏是 fixed 的，transform 收起不会在文档流里留洞，也不用改
+     padding-top；而且 transform 有过渡，收放是滑出去而不是闪一下。
+   CTA 同时淡出 + 微微下沉缩小，pointer-events:none 让它不再挡点击。 */
+
+/* 收放的过渡。transform 时长比原来的 0.35s 长一点，让收放从容些；
+   background-color / box-shadow 保持原值不动。 */
+.main-content-header {
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.vh-hero__cta {
+  transition:
+    background-color 0.35s ease,
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s ease,
+    opacity 0.45s ease;
+}
+body.cl-hero-immersive .main-content-header {
+  transform: translateY(-100%);
+}
+body.cl-hero-immersive .vh-hero__cta {
+  opacity: 0;
+  transform: translateY(14px) scale(0.94);
+  pointer-events: none;
+}
+
 /* ---- 7. 减弱动效 ---- */
 @media (prefers-reduced-motion: reduce) {
   .vh-rise,
@@ -527,6 +564,11 @@ body.cl-hero-mode.navbar-drawer-show .navbar-bar-middle {
   }
   .vh-hero__cta:hover i {
     transform: none !important;
+  }
+  /* 收放顶栏的过渡也别要 */
+  .main-content-header,
+  .vh-hero__cta {
+    transition: none !important;
   }
 }
 
